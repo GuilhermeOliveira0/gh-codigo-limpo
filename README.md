@@ -18,7 +18,7 @@ agents/
 
 ## Como funciona
 
-A skill tem dois modos. No **modo implementação**, ela aplica as regras enquanto escreve e chama o revisor em toda mudança. No **modo revisão**, ela mostra um relatório numerado e só altera alguma coisa depois do seu ok.
+A skill tem dois modos. No **modo implementação**, ela aplica as regras enquanto escreve e chama o revisor em toda mudança. No **modo revisão**, ela mostra um relatório numerado e só altera alguma coisa depois do seu ok; o revisor lê o que foi aplicado. Nos dois, formatador, linter e testes rodam de novo depois da última correção.
 
 ```mermaid
 flowchart TD
@@ -33,7 +33,8 @@ flowchart TD
         i3 --> v1["Chama o revisor-codigo-limpo<br/>com os trechos alterados<br/>(em toda mudança, pequena ou grande)"]
         v1 --> v2{"Veredito do revisor"}
         v2 -->|"AJUSTAR"| v3["A sessão principal corrige os achados"]
-        v3 -->|"Havia achado ALTO<br/>e foi a 1ª rodada"| v1
+        v3 --> v4["Roda de novo formatador, linter e testes"]
+        v4 -->|"Havia achado ALTO<br/>e foi a 1ª rodada"| v1
     end
 
     subgraph revisao ["Modo revisão"]
@@ -42,11 +43,13 @@ flowchart TD
         r3 --> r4{"Sua resposta"}
         r4 -->|"Todos ou alguns números"| r5["Aplica um achado por vez,<br/>do menor risco ao maior"]
         r5 --> r6["Roda os testes entre as mudanças"]
+        r6 --> r7["Chama o revisor-codigo-limpo e corrige<br/>só o que a própria mudança causou"]
+        r7 --> r8["Roda formatador, linter e testes"]
     end
 
     v2 -->|"APROVADO"| checklist
-    v3 -->|"Nos outros casos"| checklist
-    r6 --> checklist
+    v4 -->|"Nos outros casos"| checklist
+    r8 --> checklist
     r4 -->|"Nenhum"| semMudanca(["Nada é alterado"])
 
     checklist["Checklist final<br/>(inclui: tudo o que vou afirmar foi verificado?)"] --> entrega(["Entrega honesta: o que mudou, o que ficou de fora<br/>e o que não foi verificado"])

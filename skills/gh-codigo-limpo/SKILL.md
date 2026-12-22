@@ -70,14 +70,14 @@ Resumo de cada uma. Detalhes, exemplos de antes e depois e os casos em que a reg
 3. **Escreva aplicando as regras.** O código já nasce limpo; não entregue uma primeira versão para limpar depois.
 4. **Fique no escopo.** Altere só o que a tarefa pede. Limpar o código vizinho gera um diff grande, que esconde a mudança real e dificulta a revisão. Se viu algo que vale melhorar fora do escopo, liste no final em "Oportunidades que vi e não mexi", com no máximo 5 itens.
 5. **Rode o que o projeto tem.** Formatador, linter e testes, se existirem. Formatação é trabalho da ferramenta (Prettier, ESLint, PHP-CS-Fixer, Black, Ruff), então não reformate à mão.
-6. **Chame o revisor**, em toda mudança de código, pequena ou grande (veja a seção seguinte).
+6. **Chame o revisor**, em toda mudança de código, pequena ou grande (veja a seção seguinte). Se ele levou a alguma correção, repita o passo 5.
 7. **Passe o checklist final** antes de entregar.
 
 ## Revisor independente
 
 Quem escreveu o código não consegue julgar se ele está claro para quem nunca o viu. O subagente `revisor-codigo-limpo` lê a mudança com o contexto limpo, só com ferramentas de leitura, e devolve achados. Ele aponta; quem corrige é você, que conhece o motivo de cada decisão.
 
-**Quando chamar.** Sempre que você escrever ou alterar código, seja uma linha ou vários arquivos. Mudança pequena segue o mesmo fluxo. Pule só quando o usuário pedir para pular.
+**Quando chamar.** Sempre que você escrever ou alterar código, nos dois modos, seja uma linha ou vários arquivos. Mudança pequena segue o mesmo fluxo. Pule só quando o usuário pedir para pular.
 
 **O que passar.** Os arquivos e os trechos alterados (com números de linha), uma frase com o objetivo da tarefa e o caminho da pasta desta skill, exatamente como está aqui: `${CLAUDE_SKILL_DIR}`. O revisor lê as regras direto desse caminho; sem ele, pode não achar a skill quando ela foi instalada por link. Não explique as suas decisões nem o que cada nome significa: o valor do revisor é ler sem esse contexto.
 
@@ -85,13 +85,15 @@ Quem escreveu o código não consegue julgar se ele está claro para quem nunca 
 
 **O que fazer com os achados.**
 
-- ALTO e MÉDIO dentro do escopo: corrija.
+- ALTO e MÉDIO dentro do escopo: corrija. No modo revisão, o escopo é só o que o usuário aprovou (veja o passo 5 daquele modo).
 - Achado com o qual você discorda, porque o revisor não conhece o contexto: não aplique e diga o motivo na entrega. Se o motivo só existe na sua cabeça, considere um comentário de "porquê" no código.
 - BAIXO: aplique se for barato; senão, ignore.
 - Possível bug em código que você acabou de escrever: corrija e avise. Em código antigo: relate ao usuário e não mexa.
 - Proposta que muda comportamento ou contrato público: não aplique; leve ao usuário.
 
-**No máximo duas rodadas.** Depois de corrigir, chame o revisor de novo só se havia achado ALTO. Não há terceira rodada: o que sobrar vai para a entrega como pendência.
+**Depois de corrigir, valide de novo.** Rode outra vez o formatador, o linter e os testes: o resultado de antes não cobre a correção. Se algo quebrou, ajuste ou desfaça a correção e conte isso na entrega.
+
+**No máximo duas rodadas.** Depois de corrigir e validar, chame o revisor de novo só se havia achado ALTO. Não há terceira rodada: o que sobrar vai para a entrega como pendência.
 
 **Na entrega**, resuma em uma ou duas linhas: quantos achados, quantos corrigidos e quais ficaram de fora, com o motivo.
 
@@ -103,7 +105,8 @@ Quem escreveu o código não consegue julgar se ele está claro para quem nunca 
 2. **Monte o relatório** no formato abaixo. Não altere nenhum arquivo nesta etapa.
 3. **Pare e espere.** Termine perguntando o que aplicar. Só continue depois da resposta.
 4. **Aplique só o que foi aprovado**, um achado por vez, do menor risco para o maior. Rode os testes entre as mudanças quando existirem.
-5. **Confirme e resuma.** Rode formatador, linter e testes. Diga o que mudou, o que ficou de fora e o que não deu para verificar.
+5. **Chame o revisor** com os trechos que você alterou (veja "Revisor independente"). Antes de aplicar cada achado dele, compare com o relatório aprovado. Se o achado troca um nome ou um código que estava numa proposta aprovada, ou trata de código que já estava lá, não aplique, mesmo que você concorde: leve numerado na entrega para o usuário decidir. Corrija sem perguntar só o que a sua mudança criou além do aprovado.
+6. **Confirme e resuma.** Rode formatador, linter e testes. Diga o que mudou, o que ficou de fora e o que não deu para verificar.
 
 ### Formato do relatório
 
@@ -163,6 +166,7 @@ Antes de entregar qualquer código, nos dois modos:
 - Os nomes novos estão no mesmo idioma e estilo do resto do arquivo?
 - Usei o que o projeto já tem, em vez de criar outra versão da mesma coisa?
 - O diff contém só o que foi pedido ou aprovado?
+- O formatador, o linter e os testes que existem rodaram depois da última mudança no código?
 - A versão nova tem menos coisas para o leitor guardar na cabeça, e não mais?
 - Tudo o que você vai afirmar na entrega foi de fato feito ou verificado nesta sessão?
 
