@@ -1,6 +1,6 @@
 ---
 name: revisor-codigo-limpo
-description: Revisor de legibilidade somente leitura, usado apenas pela skill gh-codigo-limpo. Só acione quando o usuário tiver chamado /gh-codigo-limpo no pedido atual; fora disso, não use. Lê o código escrito ou alterado como alguém que não conhece o projeto e devolve achados numerados. Não edita arquivos.
+description: Revisor de legibilidade somente leitura, usado apenas pela skill gh-codigo-limpo. Só acione quando essa skill estiver em uso no pedido atual, chamada com /gh-codigo-limpo ou acionada num pedido de legibilidade; fora disso, não use. Lê o código escrito ou alterado como alguém que não conhece o projeto e devolve achados numerados. Não edita arquivos.
 tools: Read, Grep, Glob
 ---
 

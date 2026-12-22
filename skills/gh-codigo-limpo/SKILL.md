@@ -1,7 +1,6 @@
 ---
 name: gh-codigo-limpo
-description: Escreve ou revisa código para ser fácil de ler por humanos, aplicando Clean Code (nomes que revelam a intenção, variáveis explicativas, uma ideia por linha, retorno antecipado, funções pequenas) com SOLID, DRY, KISS e YAGNI na medida certa. Só roda quando o usuário chama /gh-codigo-limpo. Na implementação, aplica as regras enquanto escreve. Na revisão de código existente, mostra o que achou e espera aprovação antes de alterar qualquer coisa.
-disable-model-invocation: true
+description: Escreve ou revisa código para ser fácil de ler por humanos, aplicando Clean Code (nomes que revelam a intenção, variáveis explicativas, uma ideia por linha, retorno antecipado, funções pequenas) com SOLID, DRY, KISS e YAGNI na medida certa. Use quando o usuário chamar /gh-codigo-limpo ou quando o pedido for de legibilidade - revisar, limpar ou refatorar código, deixá-lo legível, pedir código limpo ou validar se ele segue código limpo (por exemplo "revisa a legibilidade de X", "limpa esse arquivo", "refatora sem mudar o comportamento", "deixa esse código mais legível"). Não use em tarefas comuns de código que não falam de legibilidade. Na implementação, aplica as regras enquanto escreve. Na revisão de código existente, mostra o que achou e espera aprovação antes de alterar qualquer coisa.
 argument-hint: "[tarefa a implementar, ou arquivo/pasta para revisar]"
 ---
 
@@ -13,13 +12,14 @@ Tudo abaixo serve a esse objetivo. Quando uma regra deixar o código mais difíc
 
 ## Quando esta skill vale
 
-O usuário chamou esta skill com `/gh-codigo-limpo`. O pedido dele é:
+Esta skill roda de dois jeitos: o usuário a chama com `/gh-codigo-limpo`, ou você a aciona porque o pedido é de legibilidade (revisar, limpar, refatorar, deixar o código legível, pedir código limpo). O texto que veio com a chamada é:
 
 > $ARGUMENTS
 
+- **O pedido** é esse texto. Se ele estiver vazio e foi você quem acionou a skill, o pedido é a mensagem atual do usuário.
 - **Vale para este pedido**, incluindo as respostas do usuário que fazem parte dele (por exemplo, os números aprovados no relatório de revisão).
-- **Não vale para os pedidos seguintes** que vierem sem `/gh-codigo-limpo`. Neles, trabalhe normalmente, sem aplicar este fluxo nem chamar o `revisor-codigo-limpo`.
-- **Se o pedido acima estiver vazio**, pergunte em uma linha o que fazer (implementar algo ou revisar qual arquivo ou pasta) e não altere nada até a resposta.
+- **Nos pedidos seguintes**, só aplique este fluxo de novo se o usuário chamar `/gh-codigo-limpo` ou se o novo pedido também for de legibilidade. Nos outros, trabalhe normalmente, sem este fluxo e sem chamar o `revisor-codigo-limpo`.
+- **Se o usuário digitou só `/gh-codigo-limpo`**, sem texto, pergunte em uma linha o que fazer (implementar algo ou revisar qual arquivo ou pasta) e não altere nada até a resposta.
 
 ## Qual modo usar
 

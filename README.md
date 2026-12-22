@@ -4,7 +4,7 @@ Skill para o [Claude Code](https://claude.com/claude-code) que faz a IA escrever
 
 Ela vem com um subagente, o `revisor-codigo-limpo`, que lê cada mudança com o contexto limpo, como alguém que nunca viu o projeto, e aponta onde a leitura trava.
 
-A skill só age quando você a chama com `/gh-codigo-limpo`. Fora disso, o Claude Code trabalha normalmente e não aplica o fluxo dela.
+A skill roda de dois jeitos: quando você a chama com `/gh-codigo-limpo`, ou quando o próprio Claude percebe que o pedido é de legibilidade (revisar, limpar, refatorar, deixar o código legível) e a aciona sozinho. Em tarefas comuns de código, que não falam de legibilidade, ela só roda se você chamar a barra.
 
 ## O que tem aqui
 
@@ -22,7 +22,7 @@ A skill tem dois modos. No **modo implementação**, ela aplica as regras enquan
 
 ```mermaid
 flowchart TD
-    inicio(["Você digita /gh-codigo-limpo e o pedido"]) --> tipo{"Que tipo de pedido?"}
+    inicio(["Você digita /gh-codigo-limpo e o pedido,<br/>ou pede algo de legibilidade e o Claude aciona a skill"]) --> tipo{"Que tipo de pedido?"}
 
     tipo -->|"Criar ou alterar código"| i1
     tipo -->|"Revisar código que já existe"| r1
@@ -125,7 +125,19 @@ O relatório da revisão vem numerado. Responda com os números que quer aplicar
 
 Se você digitar só `/gh-codigo-limpo`, sem nada depois, ela pergunta o que fazer antes de mexer em qualquer arquivo.
 
-A skill vale só para o pedido feito junto com a barra (e para as respostas que fazem parte dele, como a aprovação do relatório). Os pedidos seguintes que vierem sem `/gh-codigo-limpo` são atendidos normalmente, sem o fluxo da skill.
+**Sem a barra**
+
+O Claude aciona a skill sozinho quando o pedido é de legibilidade:
+
+```
+revisa a legibilidade de src/pedidos.ts
+limpa esse arquivo sem mudar o comportamento
+deixa a função calcularFrete mais legível
+```
+
+Numa tarefa comum, como "cria um endpoint que lista os pedidos pagos", a skill não entra sozinha. Para usá-la nesse caso, chame a barra.
+
+A skill vale para o pedido em que foi chamada ou acionada (e para as respostas que fazem parte dele, como a aprovação do relatório). Nos pedidos seguintes, ela só volta se você chamar a barra de novo ou se o novo pedido também for de legibilidade.
 
 ## Princípios que guiam a skill
 
