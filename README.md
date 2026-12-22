@@ -4,7 +4,7 @@ Skill para o [Claude Code](https://claude.com/claude-code) que faz a IA escrever
 
 Ela vem com um subagente, o `revisor-codigo-limpo`, que lê cada mudança com o contexto limpo, como alguém que nunca viu o projeto, e aponta onde a leitura trava.
 
-A skill só age quando você a chama com `/gh-codigo-limpo`. Fora disso, o Claude Code trabalha normalmente e não aplica o fluxo dela.
+A skill roda de dois jeitos: quando você a chama com `/gh-codigo-limpo`, ou quando o próprio Claude percebe que o pedido é de legibilidade (revisar, limpar, refatorar, deixar o código legível) e a aciona sozinho. Em tarefas comuns de código, que não falam de legibilidade, ela só roda se você chamar a barra.
 
 ## O que tem aqui
 
@@ -18,11 +18,11 @@ agents/
 
 ## Como funciona
 
-A skill tem dois modos. No **modo implementação**, ela aplica as regras enquanto escreve e chama o revisor em toda mudança. No **modo revisão**, ela mostra um relatório numerado e só altera alguma coisa depois do seu ok.
+A skill tem dois modos. No **modo implementação**, ela aplica as regras enquanto escreve e chama o revisor em toda mudança. No **modo revisão**, ela mostra um relatório numerado e só altera alguma coisa depois do seu ok; o revisor lê o que foi aplicado. Nos dois, formatador, linter e testes rodam de novo depois da última correção.
 
 ```mermaid
 flowchart TD
-    inicio(["Você digita /gh-codigo-limpo e o pedido"]) --> tipo{"Que tipo de pedido?"}
+    inicio(["Você digita /gh-codigo-limpo e o pedido,<br/>ou pede algo de legibilidade e o Claude aciona a skill"]) --> tipo{"Que tipo de pedido?"}
 
     tipo -->|"Criar ou alterar código"| i1
     tipo -->|"Revisar código que já existe"| r1
@@ -33,7 +33,8 @@ flowchart TD
         i3 --> v1["Chama o revisor-codigo-limpo<br/>com os trechos alterados<br/>(em toda mudança, pequena ou grande)"]
         v1 --> v2{"Veredito do revisor"}
         v2 -->|"AJUSTAR"| v3["A sessão principal corrige os achados"]
-        v3 -->|"Havia achado ALTO<br/>e foi a 1ª rodada"| v1
+        v3 --> v4["Roda de novo formatador, linter e testes"]
+        v4 -->|"Havia achado ALTO<br/>e foi a 1ª rodada"| v1
     end
 
     subgraph revisao ["Modo revisão"]
@@ -42,11 +43,13 @@ flowchart TD
         r3 --> r4{"Sua resposta"}
         r4 -->|"Todos ou alguns números"| r5["Aplica um achado por vez,<br/>do menor risco ao maior"]
         r5 --> r6["Roda os testes entre as mudanças"]
+        r6 --> r7["Chama o revisor-codigo-limpo e corrige<br/>só o que a própria mudança causou"]
+        r7 --> r8["Roda formatador, linter e testes"]
     end
 
     v2 -->|"APROVADO"| checklist
-    v3 -->|"Nos outros casos"| checklist
-    r6 --> checklist
+    v4 -->|"Nos outros casos"| checklist
+    r8 --> checklist
     r4 -->|"Nenhum"| semMudanca(["Nada é alterado"])
 
     checklist["Checklist final<br/>(inclui: tudo o que vou afirmar foi verificado?)"] --> entrega(["Entrega honesta: o que mudou, o que ficou de fora<br/>e o que não foi verificado"])
@@ -125,7 +128,19 @@ O relatório da revisão vem numerado. Responda com os números que quer aplicar
 
 Se você digitar só `/gh-codigo-limpo`, sem nada depois, ela pergunta o que fazer antes de mexer em qualquer arquivo.
 
-A skill vale só para o pedido feito junto com a barra (e para as respostas que fazem parte dele, como a aprovação do relatório). Os pedidos seguintes que vierem sem `/gh-codigo-limpo` são atendidos normalmente, sem o fluxo da skill.
+**Sem a barra**
+
+O Claude aciona a skill sozinho quando o pedido é de legibilidade:
+
+```
+revisa a legibilidade de src/pedidos.ts
+limpa esse arquivo sem mudar o comportamento
+deixa a função calcularFrete mais legível
+```
+
+Numa tarefa comum, como "cria um endpoint que lista os pedidos pagos", a skill não entra sozinha. Para usá-la nesse caso, chame a barra.
+
+A skill vale para o pedido em que foi chamada ou acionada (e para as respostas que fazem parte dele, como a aprovação do relatório). Nos pedidos seguintes, ela só volta se você chamar a barra de novo ou se o novo pedido também for de legibilidade.
 
 ## Princípios que guiam a skill
 
